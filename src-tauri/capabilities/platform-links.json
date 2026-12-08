@@ -1,0 +1,48 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "platform-links",
+  "description": "Open only the official websites and download pages listed in the vault.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://store.steampowered.com/"
+        },
+        {
+          "url": "https://store.steampowered.com/about/"
+        },
+        {
+          "url": "https://www.riotgames.com/"
+        },
+        {
+          "url": "https://www.faceit.com/en"
+        },
+        {
+          "url": "https://www.faceit.com/en/client-beta"
+        },
+        {
+          "url": "https://discord.com/"
+        },
+        {
+          "url": "https://discord.com/download"
+        },
+        {
+          "url": "https://github.com/"
+        },
+        {
+          "url": "https://www.cloudflare.com/"
+        },
+        {
+          "url": "https://open.spotify.com/"
+        },
+        {
+          "url": "https://www.spotify.com/download/windows/"
+        }
+      ]
+    }
+  ]
+}

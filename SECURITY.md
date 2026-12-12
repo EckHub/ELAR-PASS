@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-ELAR PASS is preparing its first preview release, v0.1.0. No public release is available yet. The project has not undergone an independent security audit. Keep verified encrypted backups and store the recovery key separately.
+The first ELAR PASS preview is v0.1.0. See [GitHub Releases](https://github.com/EckHub/ELAR-PASS/releases) for publication status and release notes. The project has not undergone an independent security audit. Keep verified encrypted backups and store the recovery key separately.
 
 ## Reporting a vulnerability
 
@@ -12,7 +12,7 @@ Please provide the affected version, a description, impact and reproducible step
 
 ## Türkçe
 
-ELAR PASS ilk önizleme sürümü v0.1.0 için hazırlanmaktadır. Henüz herkese açık sürüm bulunmamaktadır. Bağımsız güvenlik denetimi yapılmamıştır. Doğrulanmış şifreli yedekler oluşturun ve kurtarma anahtarınızı ayrı saklayın.
+ELAR PASS ilk önizleme sürümü v0.1.0’dır. Yayın durumu ve sürüm notları için [GitHub Releases](https://github.com/EckHub/ELAR-PASS/releases) sayfasına bakın. Bağımsız güvenlik denetimi yapılmamıştır. Doğrulanmış şifreli yedekler oluşturun ve kurtarma anahtarınızı ayrı saklayın.
 
 Güvenlik açıklarını, etkinse [GitHub özel güvenlik açığı bildirim kanalı](https://github.com/EckHub/ELAR-PASS/security/advisories/new) üzerinden bildirin. Bu kanal kullanılamıyorsa açık bildirimde yalnızca özel iletişim kanalı talep edin; güvenlik açığının ayrıntılarını paylaşmayın.
 

@@ -9,34 +9,30 @@
     <img alt="GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-475569">
     <img alt="11 dil" src="https://img.shields.io/badge/languages-11-514bc7">
   </p>
-  <p><a href="#kurulum"><strong>Yayın durumu</strong></a> · <a href="README.md">English</a> · <a href="#katkıda-bulunma">Hata bildir</a></p>
+  <p><a href="#kurulum"><strong>v0.1.0 · Yayın hazırlığında</strong></a> · <a href="README.md">English</a> · <a href="#katkıda-bulunma">Hata bildir</a></p>
 </div>
 
 ## ELAR PASS nedir?
 
 ELAR PASS; oyun, sosyal medya, iş ve günlük hesaplarınızı cihazınızdaki tek bir şifreli kasada toplar. Abonelik, reklam, kullanıcı takibi veya zorunlu bulut hesabı olmadan çalışır. Verilerinizin ve yedeklerinizin nerede saklanacağına siz karar verirsiniz.
 
-<img src="docs/images/vault.webp" alt="Açık temada ana kasa" width="100%">
+<p align="center"><img src="docs/images/vault.webp" alt="Açık temada ana kasa" width="88%"></p>
 
 ## Özellikler
 
-| Özellik | Açıklama |
-| --- | --- |
-| Yerel şifreli kasa | AES-256-GCM şifreleme, Argon2id anahtar türetme, ana parola ve kurtarma anahtarı. |
-| Hesap yönetimi | Platform kartları, platform başına birden fazla hesap, favoriler, kategoriler, etiketler, notlar, kurtarma kodları ve ek alanlar. |
-| Platform kataloğu | 300 hazır platform şablonu, özel platform ve kategori oluşturma, düzenlenebilir simgeler. |
-| Hızlı erişim | Hızlı arama ve kayıt için genel kısayollar; ana pencereyi açmadan bilgileri kopyalama. |
-| Parola araçları | Parola üretici, yerel zayıf ve tekrar kullanılan parola analizi. |
-| Yedekleme ve kurtarma | Manuel ve zamanlanmış şifreli yedekler, saklama adedi ayarı ve geri yükleme desteği. |
-| İçe ve dışa aktarma | Önizlemeli CSV ve şifrelenmemiş Bitwarden JSON içe aktarma, şifreli dışa aktarma. |
-| Windows entegrasyonu | Sistem tepsisi, isteğe bağlı başlangıç, otomatik kilit ve ayarlanabilir pano temizliği. |
-| Kişiselleştirme | Açık, koyu ve AMOLED temalar; 11 arayüz dili. |
+<table>
+<tr><td width="50%" valign="top"><strong>Yerel şifreli kasa</strong><br>AES-256-GCM şifreleme, Argon2id anahtar türetme, ana parola ve kurtarma anahtarı.</td><td width="50%" valign="top"><strong>Hesap yönetimi</strong><br>Platform kartları, platform başına birden fazla hesap, favoriler, kategoriler, etiketler, notlar, kurtarma kodları ve ek alanlar.</td></tr>
+<tr><td width="50%" valign="top"><strong>Platform kataloğu</strong><br>300 hazır platform şablonu, özel platform ve kategori oluşturma, düzenlenebilir simgeler.</td><td width="50%" valign="top"><strong>Hızlı erişim</strong><br>Hızlı arama ve kayıt için genel kısayollar; ana pencereyi açmadan bilgileri kopyalama.</td></tr>
+<tr><td width="50%" valign="top"><strong>Parola araçları</strong><br>Parola üretici, yerel zayıf ve tekrar kullanılan parola analizi.</td><td width="50%" valign="top"><strong>Yedekleme ve kurtarma</strong><br>Manuel ve zamanlanmış şifreli yedekler, saklama adedi ayarı ve geri yükleme desteği.</td></tr>
+<tr><td width="50%" valign="top"><strong>İçe ve dışa aktarma</strong><br>Önizlemeli CSV ve şifrelenmemiş Bitwarden JSON içe aktarma, şifreli dışa aktarma.</td><td width="50%" valign="top"><strong>Windows entegrasyonu</strong><br>Sistem tepsisi, isteğe bağlı başlangıç, otomatik kilit ve ayarlanabilir pano temizliği.</td></tr>
+<tr><td width="50%" valign="top"><strong>Kişiselleştirme</strong><br>Açık, koyu ve AMOLED temalar; 11 arayüz dili.</td><td width="50%" valign="top"><strong>Reklamsız ve aboneliksiz</strong><br>Zorunlu bulut hesabı yok.</td></tr>
+</table>
 
 ## Hesap yönetimi
 
 Platformlarınızı görüntüleyin, kayıtlı hesaplar arasında geçiş yapın ve detay panelinde maskelenmiş parolalarınızı, hesap bilgilerinizi ve ek alanları yönetin.
 
-<img src="docs/images/account-details.webp" alt="Örnek hesap detayları" width="100%">
+<p align="center"><img src="docs/images/account-details.webp" alt="Örnek hesap detayları" width="88%"></p>
 
 ## Üç farklı tema
 
@@ -48,7 +44,7 @@ Açık, koyu veya AMOLED görünümünü seçin.
 
 300 hazır platform şablonunu arayın ve filtreleyin veya kendi platformunuzu ve kategorinizi oluşturun.
 
-<img src="docs/images/platform-catalog.webp" alt="Platform kataloğu" width="100%">
+<p align="center"><img src="docs/images/platform-catalog.webp" alt="Platform kataloğu" width="88%"></p>
 
 ## Hızlı erişim
 
@@ -71,13 +67,17 @@ Varsayılan genel kısayollar değiştirilebilir. Hesap bilgilerine erişmek iç
 
 ## Güvenlik ve gizlilik
 
+**Verileriniz. Cihazınız. Kontrol sizde.**
+
+Bulut eşitleme yok · Kullanıcı takibi yok · Abonelik yok
+
 - Hesap kayıtları cihazda AES-256-GCM ile şifrelenir. Ana paroladan anahtar türetmek için Argon2id kullanılır.
 - Ana parola değişikliği kurtarma anahtarını gerektirir ve veri şifreleme anahtarını yeniler. Eski yedekler kendi erişim bilgilerini korur.
 - Manuel ve otomatik kilit, etkinleştirildiğinde Windows oturum kilidi, maskelenmiş bilgiler ve pano temizliği kazara veri ifşası riskini azaltmaya yardımcı olur.
 - Parola gücü ve tekrar kullanım kontrolleri cihazda yapılır. Bu kontroller parolaların ele geçirilmediğini kanıtlamaz.
 - Bulut eşitleme, zorunlu çevrimiçi hesap, reklam veya telemetri yoktur. İsteğe bağlı site bağlantıları, kullanıcı tarafından başlatılan site simgesi alma ve güncelleme kontrolü ağ bağlantısı kullanabilir.
 
-<img src="docs/images/security.webp" alt="Yerel parola analizi ekranı" width="100%">
+<p align="center"><img src="docs/images/security.webp" alt="Yerel parola analizi ekranı" width="88%"></p>
 
 > **Güvenlik notu:** ELAR PASS bağımsız güvenlik denetiminden geçmemiştir. Kurtarma anahtarınızı kasadan ayrı saklayın ve doğrulanmış şifreli yedekler oluşturun. Yeri doldurulamaz hesap bilgilerinizin tek kopyası olarak kullanmayın. İsteğe bağlı site simgesi alma bazı sitelerde başarısız olabilir.
 
@@ -102,7 +102,12 @@ Dosyalar ekranı CSV ve Bitwarden JSON girişlerini önizler, tekrarları işare
 
 ## Dil desteği
 
-English · Türkçe · Deutsch · Français · Español · Português (Brasil) · Русский · 日本語 · 한국어 · 简体中文 · 繁體中文
+| | | |
+| --- | --- | --- |
+| English | Türkçe | Deutsch |
+| Français | Español | Português (Brasil) |
+| Русский | 日本語 | 한국어 |
+| 简体中文 | 繁體中文 | |
 
 ## Kurulum
 
@@ -113,6 +118,9 @@ ELAR PASS, Windows x64 ve Microsoft Edge WebView2 kullanır. Kaynak kodundan olu
 İlk açılışta ana parolanızı belirleyin, kurtarma anahtarınızı güvenli bir yerde saklayın ve şifreli yedeklemeyi yapılandırın. Güncelleme veya kaldırma öncesinde uygulamayı tepsiden kapatıp doğrulanmış bir yedek oluşturun. Kurulum paketi yeniden kurulum ve kaldırma sırasında kasa verilerini koruyacak şekilde tasarlanmıştır.
 
 ## Kaynak kodundan derleme
+
+<details>
+<summary>Derleme gereksinimleri, testler ve Windows kurulum paketi</summary>
 
 ELAR PASS, Tauri 2, Rust, React, TypeScript ve Vite kullanır. Windows x64 üzerinde Node.js 24 LTS ve npm, Rust 1.94 veya üzeri (`x86_64-pc-windows-msvc`), Visual Studio C++ derleme araçları, Windows SDK ve Microsoft Edge WebView2 gerekir. Bağımlılıklar ilk kurulumda npm ve Cargo kayıtlarından alınır. [Tauri önkoşulları](https://v2.tauri.app/start/prerequisites/)
 
@@ -149,6 +157,8 @@ Kurulum derlemesi yerel derleme yollarını temizler, lisans bildirimlerini ekle
 [Yerel katalog](src/data/platform-catalog.json), kategoriye göre gruplandırılmış `[kimlik, ad, resmi HTTPS adresi]` satırlarından ve [eski platform tanımlarından](src/data/platforms.ts) oluşur. Mevcut kasalarda kullanılan platform kimliklerini değiştirmeyin. Derleme, [platform bildirimlerinde](src/assets/platforms/NOTICE.md) listelenen hazır simgeleri kullanır. [Logo içe aktarma betiği](tools/import-platform-logos.ps1) yalnızca harici tasarım adaylarından katalog yenilemek içindir. Çeviriler [src/i18n](src/i18n/) altında yer alır.
 
 Hakkında sayfasındaki bağlantılar ve kullanıcının başlattığı sürüm denetimi [EckHub/ELAR-PASS](https://github.com/EckHub/ELAR-PASS) deposunu kullanır. Özel platform düzenleyicisi web adresini HTTPS’e dönüştürür. Kullanıcı simge getirmeyi seçtiğinde sitenin bildirdiği raster simgeleri ve gerekirse `/favicon.ico` yolunu dener. Simge getirme ve sürüm denetimi Windows’un yerleşik curl aracını kullanır.
+
+</details>
 
 ## Katkıda bulunma
 

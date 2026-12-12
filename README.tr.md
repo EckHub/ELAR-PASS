@@ -9,7 +9,7 @@
     <img alt="GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-475569">
     <img alt="11 dil" src="https://img.shields.io/badge/languages-11-514bc7">
   </p>
-  <p><a href="#kurulum"><strong>v0.1.0 · Yayın hazırlığında</strong></a> · <a href="README.md">English</a> · <a href="#katkıda-bulunma">Hata bildir</a></p>
+  <p><a href="#kurulum"><strong>v0.1.0 · Önizlemeyi indir</strong></a> · <a href="README.md">English</a> · <a href="#katkıda-bulunma">Hata bildir</a></p>
 </div>
 
 ## ELAR PASS nedir?
@@ -111,9 +111,13 @@ Dosyalar ekranı CSV ve Bitwarden JSON girişlerini önizler, tekrarları işare
 
 ## Kurulum
 
-**v0.1.0 henüz yayımlanmadı. Şu anda herkese açık bir kurulum paketi yok.** İlk yayın [GitHub Releases](https://github.com/EckHub/ELAR-PASS/releases) sayfasında yer alacak. Şimdilik [kaynak kodundan derleyebilirsiniz](#kaynak-kodundan-derleme).
+**v0.1.0 — Önizleme (Windows x64)**
 
-ELAR PASS, Windows x64 ve Microsoft Edge WebView2 kullanır. Kaynak kodundan oluşturulan kurulum paketi Türkçe ve İngilizce seçenekleri sunar. Yerel derleme imzasız olabilir ve Windows SmartScreen uyarısı gösterebilir.
+[Sürüm notları ve indirme](https://github.com/EckHub/ELAR-PASS/releases/tag/v0.1.0) · [Setup.exe indir](https://github.com/EckHub/ELAR-PASS/releases/download/v0.1.0/ELAR-PASS-v0.1.0-Setup.exe) (4,08 MiB)
+
+İndirme bağlantıları önizleme yayımlandığında etkinleşir. Kurulum paketi dijital olarak imzasızdır; manuel CSV içe aktarma doğrulaması henüz tamamlanmamıştır. Dilerseniz [kaynak kodundan derleyebilirsiniz](#kaynak-kodundan-derleme).
+
+ELAR PASS, Windows x64 ve Microsoft Edge WebView2 kullanır. Kurulum paketi Türkçe ve İngilizce seçenekleri sunar ve Windows SmartScreen uyarısı gösterebilir.
 
 İlk açılışta ana parolanızı belirleyin, kurtarma anahtarınızı güvenli bir yerde saklayın ve şifreli yedeklemeyi yapılandırın. Güncelleme veya kaldırma öncesinde uygulamayı tepsiden kapatıp doğrulanmış bir yedek oluşturun. Kurulum paketi yeniden kurulum ve kaldırma sırasında kasa verilerini koruyacak şekilde tasarlanmıştır.
 
@@ -162,7 +166,7 @@ Hakkında sayfasındaki bağlantılar ve kullanıcının başlattığı sürüm 
 
 ## Katkıda bulunma
 
-Hata bildirimleri, çeviriler ve geliştirmeler memnuniyetle karşılanır. Depo herkese açıldığında hata ve önerilerinizi [Issues](https://github.com/EckHub/ELAR-PASS/issues) bölümüne iletebilirsiniz. Gerçek parolaları, kurtarma anahtarlarını, kasa dosyalarını veya hassas tanılama bilgilerini paylaşmayın. Güvenlik açıklarını varsa deponun özel güvenlik açığı bildirim kanalından iletin; açık istismar detaylarını veya sırları herkese açık bildirimlerde paylaşmayın.
+Hata bildirimleri, çeviriler ve geliştirmeler memnuniyetle karşılanır. Hata ve önerilerinizi [Issues](https://github.com/EckHub/ELAR-PASS/issues) bölümüne iletebilirsiniz. Gerçek parolaları, kurtarma anahtarlarını, kasa dosyalarını veya hassas tanılama bilgilerini paylaşmayın. Güvenlik açıklarını varsa deponun özel güvenlik açığı bildirim kanalından iletin; açık istismar detaylarını veya sırları herkese açık bildirimlerde paylaşmayın.
 
 ## Lisans ve üçüncü taraf varlıkları
 

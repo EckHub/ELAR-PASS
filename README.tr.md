@@ -4,12 +4,12 @@
   <p><strong>Hesaplarınız. Parolalarınız. Kontrol sizde.</strong></p>
   <p>Windows için ücretsiz, açık kaynaklı ve çevrimdışı odaklı parola yöneticisi.</p>
   <p>
-    <img alt="Proje sürümü 0.1.0" src="https://img.shields.io/badge/version-0.1.0-514bc7">
+    <img alt="Proje sürümü 0.1.1" src="https://img.shields.io/badge/version-0.1.1-514bc7">
     <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-2563eb">
     <img alt="GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-475569">
     <img alt="11 dil" src="https://img.shields.io/badge/languages-11-514bc7">
   </p>
-  <p><a href="#kurulum"><strong>v0.1.0 · Önizlemeyi indir</strong></a> · <a href="README.md">English</a> · <a href="#katkıda-bulunma">Hata bildir</a></p>
+  <p><a href="#kurulum"><strong>v0.1.1 · Sürüm durumu</strong></a> · <a href="README.md">English</a> · <a href="#katkıda-bulunma">Hata bildir</a></p>
 </div>
 
 ## ELAR PASS nedir?
@@ -111,11 +111,17 @@ Dosyalar ekranı CSV ve Bitwarden JSON girişlerini önizler, tekrarları işare
 
 ## Kurulum
 
+**v0.1.1 — Windows x64**
+
+Aşağıdaki bağlantılar v0.1.1 yayımlandığında etkinleşir.
+
+[Sürüm notları v0.1.1](https://github.com/EckHub/ELAR-PASS/releases/tag/v0.1.1) · [v0.1.1 Setup.exe](https://github.com/EckHub/ELAR-PASS/releases/download/v0.1.1/ELAR-PASS-v0.1.1-Setup.exe) (4,08 MiB)
+
 **v0.1.0 — Önizleme (Windows x64)**
 
 [Sürüm notları ve indirme](https://github.com/EckHub/ELAR-PASS/releases/tag/v0.1.0) · [Setup.exe indir](https://github.com/EckHub/ELAR-PASS/releases/download/v0.1.0/ELAR-PASS-v0.1.0-Setup.exe) (4,08 MiB)
 
-İndirme bağlantıları önizleme yayımlandığında etkinleşir. Kurulum paketi dijital olarak imzasızdır; manuel CSV içe aktarma doğrulaması henüz tamamlanmamıştır. Dilerseniz [kaynak kodundan derleyebilirsiniz](#kaynak-kodundan-derleme).
+Kurulum paketi dijital olarak imzasızdır; manuel CSV içe aktarma doğrulaması henüz tamamlanmamıştır. Dilerseniz [kaynak kodundan derleyebilirsiniz](#kaynak-kodundan-derleme).
 
 ELAR PASS, Windows x64 ve Microsoft Edge WebView2 kullanır. Kurulum paketi Türkçe ve İngilizce seçenekleri sunar ve Windows SmartScreen uyarısı gösterebilir.
 

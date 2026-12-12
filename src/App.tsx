@@ -1,3 +1,4 @@
+import { version as appVersion } from '../package.json';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -234,7 +235,7 @@ export default function App({ data, onSave, busy = false, localeOverride, onLoca
           aria-current={page === 'discoverHub' ? 'page' : undefined} aria-label={t.discoverHub} disabled={!!form} onClick={() => setPage('discoverHub')}>
           <span className="hub-text"><strong>ECKHUB</strong><small>{t.discoverHub}</small></span><ChevronRight size={14} />
         </button>
-        <div className="version"><span />{t.version} v0.1.0</div>
+        <div className="version"><span />{t.version} v{appVersion}</div>
       </div>
     </aside>
     <main className={compactPage ? 'workspace compact-workspace' : 'workspace'} ref={workspace}>

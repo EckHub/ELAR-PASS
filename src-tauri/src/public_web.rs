@@ -1,3 +1,5 @@
+use semver::Version;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::time::{Duration, Instant};
 use tauri::{Url, WebviewWindow};
@@ -5,7 +7,7 @@ use tauri::{Url, WebviewWindow};
 const HUB: &str = "https://eckhub.com/";
 const LICENSE: &str = "https://www.gnu.org/licenses/gpl-3.0.html";
 const REPOSITORY: &str = "https://github.com/EckHub/ELAR-PASS";
-const RELEASE_API: &str = "https://api.github.com/repos/EckHub/ELAR-PASS/releases/latest";
+const RELEASE_API: &str = "https://api.github.com/repos/EckHub/ELAR-PASS/releases";
 
 pub fn public_address(address: &str) -> Option<Url> {
     let url = Url::parse(address).ok()?;
@@ -31,39 +33,84 @@ pub fn allowed_link(address: &Url) -> bool {
 }
 
 #[tauri::command]
-pub async fn check_release(window: WebviewWindow) -> Result<Option<String>, &'static str> {
+pub async fn check_release(window: WebviewWindow) -> Result<Option<ReleaseUpdate>, &'static str> {
     if window.label() != "main" {
         return Err("update");
     }
-    tauri::async_runtime::spawn_blocking(move || {
-        let url = public_address(RELEASE_API).ok_or("update")?;
-        let (_, data) = fetch(
-            url,
-            512 * 1024,
-            Instant::now() + Duration::from_secs(15),
-            Some("api.github.com"),
-        )?;
-        let release: Value = serde_json::from_slice(&data).map_err(|_| "update")?;
-        let tag = release["tag_name"].as_str().ok_or("update")?;
-        let latest = release_version(tag).ok_or("update")?;
-        let installed = release_version(env!("CARGO_PKG_VERSION")).ok_or("update")?;
-        Ok((latest > installed).then(|| tag.to_owned()))
-    })
-    .await
-    .map_err(|_| "update")?
+    tauri::async_runtime::spawn_blocking(check_repository_releases)
+        .await
+        .map_err(|_| "update")?
 }
 
-fn release_version(tag: &str) -> Option<[u32; 3]> {
-    let version = tag.strip_prefix('v').unwrap_or(tag);
-    let version = version
-        .split_once('+')
-        .map_or(version, |(number, _)| number);
-    let parts: Vec<_> = version
-        .split('.')
-        .map(|part| part.parse::<u32>())
-        .collect::<Result<_, _>>()
-        .ok()?;
-    parts.try_into().ok()
+fn check_repository_releases() -> Result<Option<ReleaseUpdate>, &'static str> {
+    let installed = Version::parse(env!("CARGO_PKG_VERSION")).map_err(|_| "update")?;
+    let deadline = Instant::now() + Duration::from_secs(15);
+    latest_update(&installed, |page| {
+        let mut url = public_address(RELEASE_API).ok_or("update")?;
+        url.query_pairs_mut()
+            .append_pair("per_page", &RELEASES_PER_PAGE.to_string())
+            .append_pair("page", &page.to_string());
+        fetch(url, 4 * 1024 * 1024, deadline, Some("api.github.com"))
+            .map(|(_, data)| data)
+            .map_err(|_| "update")
+    })
+}
+
+const RELEASES_PER_PAGE: usize = 20;
+
+#[derive(Deserialize)]
+struct GithubRelease {
+    tag_name: String,
+    draft: bool,
+    prerelease: bool,
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct ReleaseUpdate {
+    version: String,
+    prerelease: bool,
+}
+
+fn latest_update(
+    installed: &Version,
+    mut fetch_page: impl FnMut(usize) -> Result<Vec<u8>, &'static str>,
+) -> Result<Option<ReleaseUpdate>, &'static str> {
+    let mut newest: Option<(Version, ReleaseUpdate)> = None;
+    let mut page = 1;
+    loop {
+        let releases: Vec<GithubRelease> =
+            serde_json::from_slice(&fetch_page(page)?).map_err(|_| "update")?;
+        let last_page = releases.len() < RELEASES_PER_PAGE;
+        for release in releases.into_iter().filter(|release| !release.draft) {
+            let tag = release
+                .tag_name
+                .strip_prefix('v')
+                .unwrap_or(&release.tag_name);
+            let Ok(version) = Version::parse(tag) else {
+                continue;
+            };
+            if !version.cmp_precedence(installed).is_gt() {
+                continue;
+            }
+            let prerelease = release.prerelease || !version.pre.is_empty();
+            if newest.as_ref().is_none_or(|(previous, update)| {
+                let ordering = version.cmp_precedence(previous);
+                ordering.is_gt() || (ordering.is_eq() && update.prerelease && !prerelease)
+            }) {
+                newest = Some((
+                    version,
+                    ReleaseUpdate {
+                        version: release.tag_name,
+                        prerelease,
+                    },
+                ));
+            }
+        }
+        if last_page {
+            return Ok(newest.map(|(_, update)| update));
+        }
+        page += 1;
+    }
 }
 
 pub fn favicon(address: &str) -> Result<Vec<u8>, &'static str> {
@@ -278,7 +325,7 @@ fn fetch(
         if !status.success() {
             return Err("network");
         }
-        let (status, redirect) = meta.split_once('\n').ok_or("network")?;
+        let (status, redirect) = curl_response_metadata(&meta)?;
         match status {
             "200" => return Ok((url, body)),
             "301" | "302" | "303" | "307" | "308" if !redirect.is_empty() => {
@@ -288,6 +335,13 @@ fn fetch(
         }
     }
     Err("network")
+}
+
+#[cfg(any(windows, test))]
+fn curl_response_metadata(meta: &str) -> Result<(&str, &str), &'static str> {
+    let (status, redirect) = meta.split_once('\n').ok_or("network")?;
+    // Windows curl writes CRLF to stderr when expanding the write-out newline.
+    Ok((status.strip_suffix('\r').unwrap_or(status), redirect))
 }
 
 #[cfg(not(windows))]
@@ -329,6 +383,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn reads_curl_http_status_with_windows_and_unix_line_endings() {
+        assert_eq!(curl_response_metadata("200\r\n"), Ok(("200", "")));
+        assert_eq!(curl_response_metadata("200\n"), Ok(("200", "")));
+        let redirect = "https://api.github.com/repos/EckHub/ELAR-PASS/releases?page=2";
+        assert_eq!(
+            curl_response_metadata(&format!("302\r\n{redirect}")),
+            Ok(("302", redirect))
+        );
+        assert_eq!(curl_response_metadata("404\r\n"), Ok(("404", "")));
+        assert_eq!(curl_response_metadata("200"), Err("network"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "requires live GitHub access through Windows curl"]
+    fn live_github_release_check() {
+        let result = check_repository_releases().expect("live release check failed");
+        println!("Installed {}: {result:?}", env!("CARGO_PKG_VERSION"));
+    }
+
+    #[test]
     fn project_links_and_release_api_point_to_the_same_repository() {
         assert_eq!(links()["repository"], "https://github.com/EckHub/ELAR-PASS");
         for suffix in ["", "/issues", "/pulls", "/releases"] {
@@ -341,7 +416,7 @@ mod tests {
         ));
         let api = public_address(RELEASE_API).unwrap();
         assert_eq!(api.host_str(), Some("api.github.com"));
-        assert_eq!(api.path(), "/repos/EckHub/ELAR-PASS/releases/latest");
+        assert_eq!(api.path(), "/repos/EckHub/ELAR-PASS/releases");
     }
 
     #[test]
@@ -366,10 +441,90 @@ mod tests {
         assert!(public_address("https://user:pass@example.org").is_none());
     }
 
+    fn release(tag: &str, draft: bool, prerelease: bool) -> Value {
+        json!({ "tag_name": tag, "draft": draft, "prerelease": prerelease })
+    }
+
     #[test]
-    fn release_tags_compare_numerically() {
-        assert!(release_version("v0.10.0") > release_version("0.9.8"));
-        assert!(release_version("v0.2.0-beta").is_none());
+    fn update_selects_numeric_versions_across_pages_and_ignores_drafts() {
+        let installed = Version::parse("0.9.8").unwrap();
+        let mut first = vec![release("v0.9.9", false, false); RELEASES_PER_PAGE];
+        first[0] = release("v9.9.9", true, false);
+        first[1] = release("nightly", false, true);
+        let second = vec![
+            release("v0.10.0-rc.2", false, true),
+            release("v0.10.0-rc.10", false, true),
+            release("v0.9.99", false, false),
+        ];
+        let update = latest_update(&installed, |page| {
+            Ok(serde_json::to_vec(match page {
+                1 => &first,
+                2 => &second,
+                _ => panic!("unnecessary page"),
+            })
+            .unwrap())
+        })
+        .unwrap();
+        assert_eq!(
+            update,
+            Some(ReleaseUpdate {
+                version: "v0.10.0-rc.10".into(),
+                prerelease: true
+            })
+        );
+    }
+
+    #[test]
+    fn stable_beats_matching_preview_and_github_preview_flags_are_preserved() {
+        let installed = Version::parse("0.1.0").unwrap();
+        let get = |releases: Vec<Value>| {
+            latest_update(&installed, |_| Ok(serde_json::to_vec(&releases).unwrap())).unwrap()
+        };
+        assert_eq!(
+            get(vec![
+                release("v0.1.1-rc.1", false, true),
+                release("v0.1.1", false, false)
+            ]),
+            Some(ReleaseUpdate {
+                version: "v0.1.1".into(),
+                prerelease: false
+            })
+        );
+        assert_eq!(
+            get(vec![release("v0.1.1", false, true)]),
+            Some(ReleaseUpdate {
+                version: "v0.1.1".into(),
+                prerelease: true
+            })
+        );
+    }
+
+    #[test]
+    fn up_to_date_is_distinct_from_request_or_response_errors() {
+        let installed = Version::parse("0.1.1+local").unwrap();
+        let releases = vec![
+            release("v0.1.1+other", false, false),
+            release("v0.1.1-rc.1", false, true),
+            release("v0.1.2", true, false),
+        ];
+        assert_eq!(
+            latest_update(&installed, |_| Ok(serde_json::to_vec(&releases).unwrap())),
+            Ok(None)
+        );
+        assert_eq!(latest_update(&installed, |_| Ok(b"[]".to_vec())), Ok(None));
+        assert_eq!(latest_update(&installed, |_| Err("update")), Err("update"));
+        assert_eq!(
+            latest_update(&installed, |_| Ok(b"{\"message\":\"Not Found\"}".to_vec())),
+            Err("update")
+        );
+        let full = vec![release("v0.1.2", false, false); RELEASES_PER_PAGE];
+        assert_eq!(
+            latest_update(&installed, |page| match page {
+                1 => Ok(serde_json::to_vec(&full).unwrap()),
+                _ => Err("update"),
+            }),
+            Err("update")
+        );
     }
 
     #[test]

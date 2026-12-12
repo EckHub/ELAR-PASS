@@ -4,12 +4,12 @@
   <p><strong>Your accounts. Your passwords. Your control.</strong></p>
   <p>A free, open-source, offline-first password manager for Windows.</p>
   <p>
-    <img alt="Project version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-514bc7">
+    <img alt="Project version 0.1.1" src="https://img.shields.io/badge/version-0.1.1-514bc7">
     <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-2563eb">
     <img alt="GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-475569">
     <img alt="11 languages" src="https://img.shields.io/badge/languages-11-514bc7">
   </p>
-  <p><a href="#installation"><strong>v0.1.0 · Preview download</strong></a> · <a href="README.tr.md">Türkçe</a> · <a href="#contributing">Report an issue</a></p>
+  <p><a href="#installation"><strong>v0.1.1 · Release status</strong></a> · <a href="README.tr.md">Türkçe</a> · <a href="#contributing">Report an issue</a></p>
 </div>
 
 ## Overview
@@ -111,11 +111,17 @@ The Files screen previews CSV and unencrypted Bitwarden JSON imports, flags dupl
 
 ## Installation
 
+**v0.1.1 — Windows x64**
+
+The links below become available when v0.1.1 is published.
+
+[v0.1.1 release notes](https://github.com/EckHub/ELAR-PASS/releases/tag/v0.1.1) · [v0.1.1 Setup.exe](https://github.com/EckHub/ELAR-PASS/releases/download/v0.1.1/ELAR-PASS-v0.1.1-Setup.exe) (4.08 MiB)
+
 **v0.1.0 — Preview (Windows x64)**
 
 [Release notes and download](https://github.com/EckHub/ELAR-PASS/releases/tag/v0.1.0) · [Download Setup.exe](https://github.com/EckHub/ELAR-PASS/releases/download/v0.1.0/ELAR-PASS-v0.1.0-Setup.exe) (4.08 MiB)
 
-The download links become active when the preview is published. The installer is unsigned; manual CSV import verification remains incomplete. You can also [build from source](#build-from-source).
+The installer is unsigned; manual CSV import verification remains incomplete. You can also [build from source](#build-from-source).
 
 ELAR PASS targets Windows x64 and uses Microsoft Edge WebView2. The installer offers Turkish and English and may trigger a Windows SmartScreen warning.
 

@@ -992,7 +992,7 @@ checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 
 [[package]]
 name = "elar-pass"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -1002,6 +1002,7 @@ dependencies = [
  "fs2",
  "getrandom 0.4.3",
  "png",
+ "semver",
  "serde",
  "serde_json",
  "tauri",

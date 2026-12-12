@@ -1,9 +1,12 @@
+import { version as appVersion } from '../../package.json';
 import { useEffect, useState } from 'react';
 import { Bug, CodeXml, ExternalLink, GitFork, Heart, Megaphone, Monitor, RefreshCw, Scale, ShieldCheck, ShoppingCart, Target, Users, Vault } from 'lucide-react';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import brandLogo from '../assets/elar-pass.svg?no-inline';
 import { desktopAction } from '../data/vault';
 import type { Messages } from '../i18n';
+
+type ReleaseUpdate = { version: string; prerelease: boolean };
 
 const localLinks = { hub: 'https://eckhub.com/', license: 'https://www.gnu.org/licenses/gpl-3.0.html', repository: null as string | null };
 
@@ -21,7 +24,7 @@ export function BrowserLink({ address, className = 'secondary', children, onErro
 export default function ProductPages({ page, t }: { page: 'about' | 'discoverHub'; t: Messages }) {
   const [links, setLinks] = useState(localLinks);
   const [checking, setChecking] = useState(false);
-  const [result, setResult] = useState<{ version: string | null } | 'error' | null>(null);
+  const [result, setResult] = useState<{ update: ReleaseUpdate | null } | 'error' | null>(null);
   const [linkError, setLinkError] = useState(false);
 
   useEffect(() => {
@@ -34,7 +37,7 @@ export default function ProductPages({ page, t }: { page: 'about' | 'discoverHub
   async function check() {
     setChecking(true);
     setResult(null);
-    try { setResult({ version: await invoke<string | null>('check_release') }); }
+    try { setResult({ update: await invoke<ReleaseUpdate | null>('check_release') }); }
     catch { setResult('error'); }
     finally { setChecking(false); }
   }
@@ -67,7 +70,7 @@ export default function ProductPages({ page, t }: { page: 'about' | 'discoverHub
   return <div className="settings-grid product-page">
     <section className="settings-card settings-span">
       <div className="product-brand"><img src={brandLogo} width={48} height={48} alt="" /><div>
-        <h2>ELAR PASS</h2><p>{t.aboutTagline}</p><small>v0.1.0 · GPL-3.0-only</small>
+        <h2>ELAR PASS</h2><p>{t.aboutTagline}</p><small>v{appVersion} · GPL-3.0-only</small>
       </div></div>
       <h3>{t.aboutWhat}</h3><p>{t.aboutPurpose}</p>
       <p>{t.aboutNoncommercial}</p>
@@ -95,7 +98,9 @@ export default function ProductPages({ page, t }: { page: 'about' | 'discoverHub
       </div>
       {!links.repository && <p>{t.repositoryPending}</p>}
       {result === 'error' ? <p role="alert">{t.updateError}</p>
-        : result && <p role="status">{result.version ? t.updateAvailable.replace('{version}', result.version) : t.updateCurrent}</p>}
+        : result && <p role="status">{result.update
+          ? (result.update.prerelease ? t.updatePreviewAvailable : t.updateAvailable).replace('{version}', result.update.version)
+          : t.updateCurrent}</p>}
       {error}
     </section>
   </div>;

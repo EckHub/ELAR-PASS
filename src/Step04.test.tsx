@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import { invoke, isTauri } from '@tauri-apps/api/core';
+import ProductPages from './components/ProductPages';
 import App from './App';
 import { messages, supportedLocales } from './i18n';
 import { platforms, recommendedIds, websiteAddress } from './data/platforms';
@@ -8,7 +10,42 @@ import type { Platform } from './data/platforms';
 import { hydrateCatalog, serializeCatalog } from './data/vault';
 import logoManifest from './assets/platforms/catalog/manifest.json';
 
-afterEach(cleanup);
+vi.mock('@tauri-apps/api/core', async importOriginal => ({
+  ...(await importOriginal<typeof import('@tauri-apps/api/core')>()),
+  invoke: vi.fn(async () => { throw new Error('Tauri is unavailable in browser tests'); }),
+  isTauri: vi.fn(() => false),
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.mocked(invoke).mockReset();
+  vi.mocked(isTauri).mockReturnValue(false);
+});
+
+it('shows stable and preview updates, no update and request errors only after user actions', async () => {
+  const t = messages('en');
+  const api = vi.mocked(invoke);
+  vi.mocked(isTauri).mockReturnValue(true);
+  api.mockResolvedValueOnce({ hub: 'https://eckhub.com/', license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+    repository: 'https://github.com/EckHub/ELAR-PASS' })
+    .mockResolvedValueOnce({ version: 'v0.1.2', prerelease: false })
+    .mockResolvedValueOnce({ version: 'v0.1.3-rc.1', prerelease: true })
+    .mockResolvedValueOnce(null)
+    .mockRejectedValueOnce('update');
+  render(<ProductPages page="about" t={t} />);
+  const button = await screen.findByRole('button', { name: t.checkUpdates });
+  expect(api).toHaveBeenCalledTimes(1);
+
+  for (const message of [t.updateAvailable.replace('{version}', 'v0.1.2'),
+    t.updatePreviewAvailable.replace('{version}', 'v0.1.3-rc.1'), t.updateCurrent]) {
+    fireEvent.click(button);
+    expect((await screen.findByRole('status')).textContent).toBe(message);
+    expect(screen.queryByRole('alert')).toBeNull();
+  }
+  fireEvent.click(button);
+  expect((await screen.findByRole('alert')).textContent).toBe(t.updateError);
+  expect(screen.queryByRole('status')).toBeNull();
+});
 
 it('provides the complete keys and replacement tokens in every dictionary', () => {
   function leaves(object: object, prefix = ''): [string, string][] {

@@ -9,7 +9,7 @@
     <img alt="GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-475569">
     <img alt="11 languages" src="https://img.shields.io/badge/languages-11-514bc7">
   </p>
-  <p><a href="#installation"><strong>v0.1.0 · Release pending</strong></a> · <a href="README.tr.md">Türkçe</a> · <a href="#contributing">Report an issue</a></p>
+  <p><a href="#installation"><strong>v0.1.0 · Preview download</strong></a> · <a href="README.tr.md">Türkçe</a> · <a href="#contributing">Report an issue</a></p>
 </div>
 
 ## Overview
@@ -111,9 +111,13 @@ The Files screen previews CSV and unencrypted Bitwarden JSON imports, flags dupl
 
 ## Installation
 
-**v0.1.0 has not been published. There is no public installer yet.** The first release will appear on [GitHub Releases](https://github.com/EckHub/ELAR-PASS/releases). In the meantime, you can [build from source](#build-from-source).
+**v0.1.0 — Preview (Windows x64)**
 
-ELAR PASS targets Windows x64 and uses Microsoft Edge WebView2. An installer built from source offers Turkish and English. Local builds may be unsigned and trigger a Windows SmartScreen warning.
+[Release notes and download](https://github.com/EckHub/ELAR-PASS/releases/tag/v0.1.0) · [Download Setup.exe](https://github.com/EckHub/ELAR-PASS/releases/download/v0.1.0/ELAR-PASS-v0.1.0-Setup.exe) (4.08 MiB)
+
+The download links become active when the preview is published. The installer is unsigned; manual CSV import verification remains incomplete. You can also [build from source](#build-from-source).
+
+ELAR PASS targets Windows x64 and uses Microsoft Edge WebView2. The installer offers Turkish and English and may trigger a Windows SmartScreen warning.
 
 On first launch, create your master password, store your recovery key safely and configure encrypted backups. Before upgrading or uninstalling, close the app from the tray and make a verified backup. The installer is designed to preserve vault data during reinstall and uninstall.
 
@@ -162,7 +166,7 @@ About links and user-initiated update checks use [EckHub/ELAR-PASS](https://gith
 
 ## Contributing
 
-Bug reports, translations and improvements are welcome. Once the repository is public, use [Issues](https://github.com/EckHub/ELAR-PASS/issues) for ordinary bugs and suggestions. Never include actual passwords, recovery keys, vaults or unredacted diagnostic data. For a security vulnerability, use the repository's private vulnerability reporting if available; do not publish exploit details or secrets in a public issue.
+Bug reports, translations and improvements are welcome. Use [Issues](https://github.com/EckHub/ELAR-PASS/issues) for ordinary bugs and suggestions. Never include actual passwords, recovery keys, vaults or unredacted diagnostic data. For a security vulnerability, use the repository's private vulnerability reporting if available; do not publish exploit details or secrets in a public issue.
 
 ## License and third-party assets
 

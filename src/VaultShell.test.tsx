@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import VaultShell from './components/VaultShell';
 import type { VaultSession } from './data/vault';
-import { messages } from './i18n';
+import { availableLocales, messages } from './i18n';
 
 const mock = vi.hoisted(() => ({
   invoke: vi.fn(),
@@ -29,6 +29,71 @@ const fixture: VaultSession = {
 
 beforeEach(() => { mock.invoke.mockReset(); });
 afterEach(cleanup);
+
+it('restores a new vault only from the picker and preserves selection when browsing is cancelled', async () => {
+  const t = messages('tr');
+  const path = 'E:\\Arşiv\\Kasa yedeği.elarbackup';
+  const pick = vi.fn().mockResolvedValueOnce(path).mockResolvedValueOnce(null);
+  mock.invoke.mockImplementation((command, args) => {
+    if (command === 'desktop_action' && args.action === 'pickBackup') return pick();
+    if (args.request?.action === 'restore') return Promise.resolve(fixture);
+    return Promise.resolve({ exists: false, unlocked: false });
+  });
+  render(<VaultShell />);
+  fireEvent.click(await screen.findByRole('button', { name: t.restoreVault }));
+  const restore = screen.getByRole<HTMLButtonElement>('button', { name: t.restoreVault });
+  const choose = screen.getByRole<HTMLButtonElement>('button', { name: t.selectFile });
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.getByRole('status').textContent).toBe(t.backupFileEmpty);
+  expect(restore.disabled).toBe(true);
+  fireEvent.click(choose);
+  expect((await screen.findByText('Kasa yedeği.elarbackup')).textContent).toBe('Kasa yedeği.elarbackup');
+  expect(screen.queryByText(path)).toBeNull();
+  await waitFor(() => expect(choose.disabled).toBe(false));
+  fireEvent.click(choose);
+  await waitFor(() => expect(choose.disabled).toBe(false));
+  expect(pick).toHaveBeenCalledTimes(2);
+  expect(screen.getByRole('status').textContent).toBe('Kasa yedeği.elarbackup');
+  fireEvent.change(screen.getByLabelText(t.backupPassword), { target: { value: 'synthetic-backup-password' } });
+  fireEvent.click(restore);
+  await waitFor(() => expect(mock.invoke).toHaveBeenCalledWith('vault_request', {
+    request: { action: 'restore', path, password: 'synthetic-backup-password' },
+  }));
+  for (const locale of availableLocales) {
+    expect(messages(locale).backupFileEmpty.trim()).not.toBe('');
+  }
+});
+
+it('requires confirmation and keeps the chosen backup available after a rejected restore', async () => {
+  const t = messages('tr');
+  const path = 'D:\\Taşınabilir\\eski-kasa.elarvault';
+  mock.invoke.mockImplementation((command, args) => {
+    if (command === 'desktop_action' && args.action === 'pickBackup') return Promise.resolve(path);
+    if (args.request?.action === 'unlock') return Promise.resolve(fixture);
+    if (args.request?.action === 'restore') return Promise.reject('authentication');
+    return Promise.resolve({ exists: true, unlocked: false });
+  });
+  render(<VaultShell />);
+  const unlock = await screen.findByRole('button', { name: t.unlockVault });
+  fireEvent.change(screen.getByLabelText(t.masterPassword), { target: { value: 'synthetic-current-password' } });
+  fireEvent.click(unlock);
+  fireEvent.click(await screen.findByRole('button', { name: t.backup }));
+  fireEvent.click(screen.getByRole('button', { name: t.restoreVault }));
+  const form = within(await screen.findByRole('dialog', { name: t.restoreVault }));
+  fireEvent.click(form.getByRole('button', { name: t.selectFile }));
+  expect(await form.findByText('eski-kasa.elarvault')).toBeTruthy();
+  fireEvent.change(form.getByLabelText(t.backupPassword), { target: { value: 'synthetic-rejected-password' } });
+  const restore = form.getByRole('button', { name: t.restoreVault });
+  fireEvent.click(restore);
+  expect(mock.invoke.mock.calls.some(([, args]) => args.request?.action === 'restore')).toBe(false);
+  fireEvent.click(form.getByRole('checkbox', { name: t.replaceConfirmation }));
+  fireEvent.click(restore);
+  expect((await form.findByRole('alert')).textContent).toBe(t.vaultErrors.authentication);
+  expect(form.getByRole('status').textContent).toBe('eski-kasa.elarvault');
+  expect(mock.invoke).toHaveBeenCalledWith('vault_request', {
+    request: { action: 'restore', token: fixture.token, path, password: 'synthetic-rejected-password' },
+  });
+});
 
 it('sends the existing recovery credential with an authenticated master password change', async () => {
   mock.invoke.mockImplementation((_command, args) => {

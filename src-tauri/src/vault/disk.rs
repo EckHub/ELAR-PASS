@@ -41,7 +41,7 @@ pub(crate) fn safe_user_path(path: &Path) -> bool {
     true
 }
 
-fn plain_entry(metadata: &fs::Metadata) -> bool {
+pub(crate) fn plain_entry(metadata: &fs::Metadata) -> bool {
     #[cfg(windows)]
     {
         use std::os::windows::fs::MetadataExt;

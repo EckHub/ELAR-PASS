@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use std::{
     collections::HashSet,
     fs,
-    path::PathBuf,
+    path::{Path, PathBuf},
     str::FromStr,
     sync::Mutex,
 };
@@ -25,6 +25,23 @@ use tauri_plugin_opener::OpenerExt;
 const SUPPORTED_LOCALES: [&str; 11] = [
     "tr", "en", "ru", "ko", "zh-CN", "zh-TW", "es", "pt-BR", "de", "ja", "fr",
 ];
+
+fn backup_picker_directory(status: &Value, documents: Option<&Path>) -> Option<PathBuf> {
+    [
+        status["backupSelected"].as_str(),
+        status["backupDefault"].as_str(),
+    ]
+    .into_iter()
+    .flatten()
+    .map(Path::new)
+    .chain(documents)
+    .find(|path| {
+        disk::safe_user_path(path)
+            && fs::symlink_metadata(path)
+                .is_ok_and(|metadata| metadata.is_dir() && disk::plain_entry(&metadata))
+    })
+    .map(Path::to_path_buf)
+}
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(default, rename_all = "camelCase", deny_unknown_fields)]
@@ -572,20 +589,44 @@ pub async fn desktop_action(
                 .map_err(|_| "autostart")?;
                 Ok(Value::Null)
             }
-            "pickBackup" | "pickFolder" | "pickImport" | "saveExport" => {
+            "pickBackup" => {
+                let vault = app.state::<AppVault>();
+                let status = vault
+                    .0
+                    .as_ref()
+                    .ok()
+                    .and_then(|vault| {
+                        vault
+                            .store()
+                            .ok()?
+                            .execute(Request::Status, &vault.windows_locked)
+                            .ok()
+                    })
+                    .unwrap_or(Value::Null);
+                let documents = app.path().document_dir().ok();
+                let picker = app
+                    .dialog()
+                    .file()
+                    .set_parent(&window)
+                    .add_filter("ELAR PASS", &["elarbackup", "elarvault"]);
+                let picker = match backup_picker_directory(&status, documents.as_deref()) {
+                    Some(directory) => picker.set_directory(directory),
+                    None => picker,
+                };
+                let path = picker.blocking_pick_file();
+                Ok(json!(path.and_then(|path| path.into_path().ok())))
+            }
+            "pickFolder" | "pickImport" | "saveExport" => {
                 let picker = app.dialog().file();
                 let path = match action.as_str() {
                     "pickFolder" => picker.blocking_pick_folder(),
                     "pickImport" => picker
                         .add_filter("CSV / Bitwarden JSON", &["csv", "json"])
                         .blocking_pick_file(),
-                    "saveExport" => picker
+                    _ => picker
                         .add_filter("ELAR PASS", &["elarbackup"])
                         .set_file_name("ELAR-PASS.elarbackup")
                         .blocking_save_file(),
-                    _ => picker
-                        .add_filter("ELAR PASS", &["elarbackup", "elarvault"])
-                        .blocking_pick_file(),
                 };
                 Ok(json!(path.and_then(|path| path.into_path().ok())))
             }
@@ -613,6 +654,35 @@ pub async fn desktop_action(
     })
     .await
     .map_err(|_| "unavailable")?
+}
+
+#[cfg(test)]
+#[test]
+fn backup_picker_prefers_existing_local_directories_in_order() {
+    let temp = tempfile::tempdir().unwrap();
+    let configured = temp.path().join("configured");
+    let default = temp.path().join("backups");
+    let documents = temp.path().join("documents");
+    let status = json!({ "backupSelected": configured, "backupDefault": default });
+    for directory in [&configured, &default, &documents] {
+        fs::create_dir(directory).unwrap();
+    }
+    assert_eq!(
+        backup_picker_directory(&status, Some(&documents)),
+        Some(configured.clone())
+    );
+    fs::remove_dir(&configured).unwrap();
+    fs::write(&configured, b"file, not a directory").unwrap();
+    assert_eq!(
+        backup_picker_directory(&status, Some(&documents)),
+        Some(default.clone())
+    );
+    fs::remove_dir(&default).unwrap();
+    assert_eq!(
+        backup_picker_directory(&status, Some(&documents)),
+        Some(documents)
+    );
+    assert_eq!(backup_picker_directory(&status, None), None);
 }
 
 #[cfg(test)]

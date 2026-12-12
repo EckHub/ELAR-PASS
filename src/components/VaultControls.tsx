@@ -12,26 +12,34 @@ export function RestoreFields({ t, busy, onRestore, onCancel, overwrite = false,
   t: Messages; busy: boolean; onRestore: (path: string, password: string) => void; onCancel: () => void; overwrite?: boolean; showTitle?: boolean;
 }) {
   const [path, setPath] = useState('');
+  const [choosing, setChoosing] = useState(false);
   const [pickerError, setPickerError] = useState(false);
+  const disabled = busy || choosing;
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (disabled || !path) return;
     const form = new FormData(event.currentTarget);
-    onRestore(String(form.get('path') ?? '').trim(), String(form.get('password') ?? ''));
+    onRestore(path, String(form.get('password') ?? ''));
   }
 
   return <form className="account-form" autoComplete="off" onSubmit={submit}>
     {showTitle && <h2>{t.restoreVault}</h2>}
-    <label>{t.backupFile}<input name="path" value={path} onChange={event => setPath(event.target.value)} required /></label>
-    <button type="button" className="secondary" disabled={busy} onClick={() => {
-      setPickerError(false);
-      void desktopAction<string | null>('pickBackup').then(value => { if (value) setPath(value); }).catch(() => setPickerError(true));
-    }}>{t.selectFile}</button>
+    <fieldset>
+      <legend>{t.backupFile}</legend>
+      <div className="settings-path" role="status"><span>{path ? path.split(/[\\/]/).at(-1) : t.backupFileEmpty}</span></div>
+      <button type="button" className="secondary" disabled={disabled} onClick={() => {
+        setPickerError(false);
+        setChoosing(true);
+        void desktopAction<string | null>('pickBackup').then(value => { if (value) setPath(value); })
+          .catch(() => setPickerError(true)).finally(() => setChoosing(false));
+      }}>{t.selectFile}</button>
+    </fieldset>
     {pickerError && <p role="alert">{t.vaultErrors.backupDisk}</p>}
     <label>{t.backupPassword}<input type="password" name="password" autoComplete="off" required /></label>
     {overwrite && <label className="check-label"><input type="checkbox" required />{t.replaceConfirmation}</label>}
     <div className="dialog-actions">
-      <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t.cancel}</button>
-      <button type="submit" className="primary" disabled={busy}>{t.restoreVault}</button>
+      <button type="button" className="secondary" disabled={disabled} onClick={onCancel}>{t.cancel}</button>
+      <button type="submit" className="primary" disabled={disabled || !path}>{t.restoreVault}</button>
     </div>
   </form>;
 }

@@ -9,34 +9,30 @@
     <img alt="GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-475569">
     <img alt="11 languages" src="https://img.shields.io/badge/languages-11-514bc7">
   </p>
-  <p><a href="#installation"><strong>Release status</strong></a> · <a href="README.tr.md">Türkçe</a> · <a href="#contributing">Report an issue</a></p>
+  <p><a href="#installation"><strong>v0.1.0 · Release pending</strong></a> · <a href="README.tr.md">Türkçe</a> · <a href="#contributing">Report an issue</a></p>
 </div>
 
 ## Overview
 
 ELAR PASS brings gaming, social, work and everyday accounts into a single encrypted vault on your device. It is built without subscriptions, advertisements, user tracking or a required cloud account. You decide where your data and backups live.
 
-<img src="docs/images/vault.webp" alt="ELAR PASS light theme vault" width="100%">
+<p align="center"><img src="docs/images/vault.webp" alt="ELAR PASS light theme vault" width="88%"></p>
 
 ## Features
 
-| Feature | What it offers |
-| --- | --- |
-| Local encrypted vault | AES-256-GCM encryption and Argon2id key derivation; master password and recovery key. |
-| Account organization | Platform cards, multiple accounts per platform, favorites, categories, tags, notes, recovery codes and extra fields. |
-| Platform catalog | 300 built-in platform templates, custom platforms and categories, and configurable icons. |
-| Quick access | Global shortcuts for quick search and account creation; copy credentials without opening the full vault. |
-| Password tools | Password generator and local weak/reused-password analysis. |
-| Backup and recovery | Encrypted manual and scheduled backups, configurable retention and restore support. |
-| Import and export | CSV and unencrypted Bitwarden JSON import with preview, plus encrypted export. |
-| Desktop integration | System tray, optional Windows startup, automatic locking and configurable clipboard cleanup. |
-| Personalization | Light, dark and AMOLED themes; 11 interface languages. |
+<table>
+<tr><td width="50%" valign="top"><strong>Local encrypted vault</strong><br>AES-256-GCM encryption and Argon2id key derivation; master password and recovery key.</td><td width="50%" valign="top"><strong>Account organization</strong><br>Platform cards, multiple accounts per platform, favorites, categories, tags, notes, recovery codes and extra fields.</td></tr>
+<tr><td width="50%" valign="top"><strong>Platform catalog</strong><br>300 built-in platform templates, custom platforms and categories, and configurable icons.</td><td width="50%" valign="top"><strong>Quick access</strong><br>Global shortcuts for quick search and account creation; copy credentials without opening the full vault.</td></tr>
+<tr><td width="50%" valign="top"><strong>Password tools</strong><br>Password generator and local weak/reused-password analysis.</td><td width="50%" valign="top"><strong>Backup and recovery</strong><br>Encrypted manual and scheduled backups, configurable retention and restore support.</td></tr>
+<tr><td width="50%" valign="top"><strong>Import and export</strong><br>CSV and unencrypted Bitwarden JSON import with preview, plus encrypted export.</td><td width="50%" valign="top"><strong>Desktop integration</strong><br>System tray, optional Windows startup, automatic locking and configurable clipboard cleanup.</td></tr>
+<tr><td width="50%" valign="top"><strong>Personalization</strong><br>Light, dark and AMOLED themes; 11 interface languages.</td><td width="50%" valign="top"><strong>No ads or subscriptions</strong><br>No required cloud account.</td></tr>
+</table>
 
 ## Account management
 
 Browse your platforms and switch between saved accounts. View masked credentials, copy individual fields, and manage additional account information in the details panel.
 
-<img src="docs/images/account-details.webp" alt="Account details with demonstration credentials" width="100%">
+<p align="center"><img src="docs/images/account-details.webp" alt="Account details with demonstration credentials" width="88%"></p>
 
 ## Three themes
 
@@ -48,7 +44,7 @@ Choose the light, dark or AMOLED appearance.
 
 Search and filter 300 built-in platform templates, or create your own platform and category.
 
-<img src="docs/images/platform-catalog.webp" alt="Platform catalog" width="100%">
+<p align="center"><img src="docs/images/platform-catalog.webp" alt="Platform catalog" width="88%"></p>
 
 ## Quick access
 
@@ -71,13 +67,17 @@ The default global shortcuts are configurable. The vault must be unlocked to acc
 
 ## Security and privacy
 
+**Your data. Your device. Your control.**
+
+No cloud sync · No tracking · No subscriptions
+
 - Account records are encrypted locally using AES-256-GCM. Argon2id derives key material from the master password.
 - Changing the master password requires the recovery key and rotates the data encryption key. Older backups retain their original access credentials.
 - Manual and automatic locking, Windows session locking (when enabled), masked credentials and clipboard cleanup help reduce accidental exposure.
 - Password strength and reuse checks run on the device. These checks do not establish that a password is uncompromised.
 - No cloud synchronization, required online account, ads or telemetry. Optional website links, manually requested favicon retrieval and update checks can use the network.
 
-<img src="docs/images/security.webp" alt="Local password analysis screen" width="100%">
+<p align="center"><img src="docs/images/security.webp" alt="Local password analysis screen" width="88%"></p>
 
 > **Security note:** ELAR PASS has not undergone an independent security audit. Keep your recovery key separate from the vault and maintain verified encrypted backups. Do not rely on this application as the sole copy of irreplaceable credentials. Optional site icon retrieval may fail for some sites.
 
@@ -102,7 +102,12 @@ The Files screen previews CSV and unencrypted Bitwarden JSON imports, flags dupl
 
 ## Languages
 
-English · Türkçe · Deutsch · Français · Español · Português (Brasil) · Русский · 日本語 · 한국어 · 简体中文 · 繁體中文
+| | | |
+| --- | --- | --- |
+| English | Türkçe | Deutsch |
+| Français | Español | Português (Brasil) |
+| Русский | 日本語 | 한국어 |
+| 简体中文 | 繁體中文 | |
 
 ## Installation
 
@@ -113,6 +118,9 @@ ELAR PASS targets Windows x64 and uses Microsoft Edge WebView2. An installer bui
 On first launch, create your master password, store your recovery key safely and configure encrypted backups. Before upgrading or uninstalling, close the app from the tray and make a verified backup. The installer is designed to preserve vault data during reinstall and uninstall.
 
 ## Build from source
+
+<details>
+<summary>Build requirements, tests and Windows installer</summary>
 
 ELAR PASS uses Tauri 2, Rust, React, TypeScript and Vite. On Windows x64, install Node.js 24 LTS and npm, Rust 1.94 or later (`x86_64-pc-windows-msvc`), Visual Studio C++ Build Tools, the Windows SDK and Microsoft Edge WebView2. The first dependency install uses the npm and Cargo registries. [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 
@@ -149,6 +157,8 @@ The installer build remaps local build paths, includes the license notices and w
 The [platform directory](src/data/platform-catalog.json) stores `[id, name, official HTTPS URL]` rows by category. The [original platform definitions](src/data/platforms.ts) preserve legacy IDs. Keep IDs stable because existing vaults refer to them. Builds use the checked-in icons documented in the [platform notices](src/assets/platforms/NOTICE.md). The [logo import script](tools/import-platform-logos.ps1) is only for refreshing the catalog from design candidates. Translations live in [src/i18n](src/i18n/).
 
 About links and user-initiated update checks use [EckHub/ELAR-PASS](https://github.com/EckHub/ELAR-PASS). The platform editor normalizes site URLs to HTTPS. When a user requests a site icon, it tries the site’s declared raster icons and falls back to `/favicon.ico` when needed. Icon retrieval and update checks use Windows’ built-in curl.
+
+</details>
 
 ## Contributing
 

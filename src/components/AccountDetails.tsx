@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { ArrowDownToLine, ChevronLeft, ChevronRight, Copy, ExternalLink, Eye, EyeOff, FileText, KeyRound, Layers, Pencil, Star } from 'lucide-react';
+import { ArrowDownToLine, ChevronLeft, ChevronRight, Copy, CopyPlus, ExternalLink, Eye, EyeOff, FileText, KeyRound, Layers, Pencil, Star, Trash2, X } from 'lucide-react';
 import type { Account } from '../data/accounts';
 import type { Platform } from '../data/platforms';
 import type { Messages } from '../i18n';
 import PlatformMark from './PlatformMark';
+import { BrowserLink } from './ProductPages';
+import { platformProfileLabel } from './AccountForm';
 
 const tabs = [
   { id: 'credentials', icon: KeyRound },
@@ -20,19 +22,34 @@ function DetailField({ label, children, actions }: { label: string; children: Re
   </div>;
 }
 
-function DetailContent({ account, platform, t }: { account: Account; platform: Platform; t: Messages }) {
+function DetailContent({ account, platform, t, onCopy, privacy, compact }: {
+  account: Account; platform: Platform; t: Messages; onCopy?: (text: string) => Promise<void>; privacy: boolean; compact: boolean;
+}) {
   const [tab, setTab] = useState<DetailTab>('credentials');
   const [showPassword, setShowPassword] = useState(false);
   const [showRecovery, setShowRecovery] = useState(false);
+  useEffect(() => {
+    const mask = () => { setShowPassword(false); setShowRecovery(false); };
+    const onVisibility = () => { if (document.hidden) mask(); };
+    window.addEventListener('blur', mask);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('blur', mask);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
   const [feedback, setFeedback] = useState('');
   const tabList = useRef<HTMLDivElement>(null);
   const fieldLabels = platform.builtInId ? t.platformFields[platform.builtInId] : undefined;
+  const profileLabel = platformProfileLabel(platform, t);
   const displayName = account.alias || (account.sample ? `${platform.name} · ${t.sample}` : account.username || account.email);
   const passwordLabel = account.sample ? fieldLabels?.password ?? t.demoPassword : t.password;
+  const privateValue = (value: string) => value ? (privacy ? '••••••' : value) : '—';
 
   async function copy(value: string, label: string) {
     try {
-      await navigator.clipboard.writeText(value);
+      if (onCopy) await onCopy(value);
+      else await navigator.clipboard.writeText(value);
       setFeedback(`${label} · ${t.copied}`);
     } catch {
       setFeedback(t.copyError);
@@ -67,55 +84,62 @@ function DetailContent({ account, platform, t }: { account: Account; platform: P
     <div className="detail-content" id="detail-content-credentials" role="tabpanel" aria-labelledby="detail-tab-credentials"
       tabIndex={0} hidden={tab !== 'credentials'}>
       <dl className="detail-fields">
-        <DetailField label={t.accountName} actions={copyButton(displayName, t.accountName)}>{displayName}</DetailField>
-        <DetailField label={fieldLabels?.login ?? t.username} actions={copyButton(account.username, t.username)}>{account.username || '—'}</DetailField>
+        <DetailField label={t.accountName} actions={copyButton(displayName, t.accountName)}>{privateValue(displayName)}</DetailField>
+        <DetailField label={fieldLabels?.login ?? t.username} actions={copyButton(account.username, t.username)}>{privateValue(account.username)}</DetailField>
         <DetailField label={passwordLabel} actions={account.password && <>
-          <button type="button" className="icon-button" aria-label={showPassword ? t.hidePassword : t.showPassword}
+          {!privacy && <button type="button" className="icon-button" aria-label={showPassword ? t.hidePassword : t.showPassword}
             title={showPassword ? t.hidePassword : t.showPassword} onClick={() => setShowPassword(!showPassword)}>
             {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-          </button>
+          </button>}
           {copyButton(account.password, account.sample ? t.demoPassword : t.password)}
         </>}>
-          {!account.password ? '—' : showPassword ? <code>{account.password}</code>
+          {!account.password ? '—' : showPassword && !privacy ? <code>{account.password}</code>
             : <span aria-label={account.sample ? t.passwordHidden : t.hiddenPassword} className="password-mask">••••••••••••</span>}
         </DetailField>
-        <DetailField label={t.linkedEmail} actions={copyButton(account.email, t.email)}>{account.email || '—'}</DetailField>
+        <DetailField label={t.linkedEmail} actions={copyButton(account.email, t.email)}>{privateValue(account.email)}</DetailField>
+        {account.url && <DetailField label={t.accountLink} actions={copyButton(account.url, t.accountLink)}>{privateValue(account.url)}</DetailField>}
       </dl>
     </div>
     <div className="detail-content detail-notes" id="detail-content-notes" role="tabpanel" aria-labelledby="detail-tab-notes"
       tabIndex={0} hidden={tab !== 'notes'}>
-      <p className="multiline-field">{account.notes || (account.sample ? t.sampleNote : t.noNotes)}</p>
+      <p className="multiline-field">{account.notes ? privateValue(account.notes) : account.sample ? t.sampleNote : t.noNotes}</p>
       <p>{t.twoFactorNote}</p>
     </div>
     <div className="detail-content" id="detail-content-extraFields" role="tabpanel" aria-labelledby="detail-tab-extraFields"
       tabIndex={0} hidden={tab !== 'extraFields'}>
       <dl className="detail-fields">
-        {fieldLabels && <DetailField label={fieldLabels.profile} actions={copyButton(account.profile, fieldLabels.profile)}>
-          {account.profile || '—'}
+        {profileLabel && <DetailField label={profileLabel} actions={copyButton(account.profile, profileLabel)}>
+          {privateValue(account.profile)}
         </DetailField>}
         {platform.fields?.map(field => <DetailField key={field.id} label={field.label}
-          actions={copyButton(account.fields[field.id] ?? '', field.label)}>{account.fields[field.id] || '—'}</DetailField>)}
+          actions={copyButton(account.fields[field.id] ?? '', field.label)}>{privateValue(account.fields[field.id] ?? '')}</DetailField>)}
         {account.recoveryCodes && <DetailField label={t.recoveryCodes} actions={<>
-          <button type="button" className="icon-button" aria-label={showRecovery ? t.hideCodes : t.showCodes}
-            onClick={() => setShowRecovery(current => !current)}>{showRecovery ? <EyeOff size={16} /> : <Eye size={16} />}</button>
-          {showRecovery && copyButton(account.recoveryCodes, t.recoveryCodes)}
-        </>}>{showRecovery ? <span className="multiline-field">{account.recoveryCodes}</span> : '••••••••'}</DetailField>}
+          {!privacy && <button type="button" className="icon-button" aria-label={showRecovery ? t.hideCodes : t.showCodes}
+            onClick={() => setShowRecovery(current => !current)}>{showRecovery ? <EyeOff size={16} /> : <Eye size={16} />}</button>}
+          {showRecovery && !privacy && copyButton(account.recoveryCodes, t.recoveryCodes)}
+        </>}>{showRecovery && !privacy ? <span className="multiline-field">{account.recoveryCodes}</span> : '••••••••'}</DetailField>}
       </dl>
-      {!fieldLabels && !platform.fields?.length && !account.recoveryCodes && <p className="detail-empty">{t.noFields}</p>}
+      {!profileLabel && !platform.fields?.length && !account.recoveryCodes && <p className="detail-empty">{t.noFields}</p>}
     </div>
-    <div className="detail-actions">
+    {!compact && <div className="detail-actions">
       {platform.download && <a className="primary" href={platform.download} target="_blank" rel="noopener noreferrer">
         <ArrowDownToLine size={17} />{t.downloadPlatform.replace('{platform}', platform.name)}
       </a>}
-      {platform.site && <a className="secondary" href={platform.site} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} />{t.openSite}</a>}
-    </div>
+      {platform.site && (platform.builtInId
+        ? <a className="secondary" href={platform.site} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} />{t.openSite}</a>
+        : <BrowserLink address={platform.site} onError={() => setFeedback(t.linkError)}><ExternalLink size={16} />{t.openSite}</BrowserLink>)}
+    </div>}
     <p className="detail-feedback" role="status">{feedback}</p>
   </>;
 }
 
-export default function AccountDetails({ account, platform, category, accounts, t, onFavorite, onSelect, onEdit }: {
+export default function AccountDetails({ account, platform, category, accounts, t, onFavorite, onSelect, onEdit, onRemove, onClose,
+  onCopy, onDuplicate, privacy = false, compact = false }: {
   account?: Account; platform?: Platform; category?: string; accounts: Account[]; t: Messages;
-  onFavorite: (id: string) => void; onSelect: (id: string) => void; onEdit: (account: Account) => void;
+  onFavorite?: (id: string) => void; onSelect: (id: string) => void; onEdit?: (account: Account) => void;
+  onRemove?: (account: Account) => void; onCopy?: (text: string) => Promise<void>;
+  onClose?: () => void;
+  onDuplicate?: (account: Account) => void; privacy?: boolean; compact?: boolean;
 }) {
   if (!account || !platform) return <aside className="detail-panel" aria-label={t.details}>
     <header className="panel-header"><h2>{t.details}</h2></header>
@@ -130,27 +154,37 @@ export default function AccountDetails({ account, platform, category, accounts, 
   return <aside className="detail-panel" aria-label={t.details}>
     <header className="panel-header">
       <h2>{t.details}</h2>
-      <div className="account-pager" role="group" aria-label={t.platformAccounts}>
+      <div className="detail-header-actions"><div className="account-pager" role="group" aria-label={t.platformAccounts}>
         <button type="button" className="icon-button" aria-label={t.previousAccount} title={t.previousAccount}
           disabled={!previous} onClick={() => previous && onSelect(previous.id)}><ChevronLeft size={17} /></button>
         <span aria-live="polite" aria-atomic="true">{position + 1} / {siblings.length}</span>
         <button type="button" className="icon-button" aria-label={t.nextAccount} title={t.nextAccount}
           disabled={!next} onClick={() => next && onSelect(next.id)}><ChevronRight size={17} /></button>
       </div>
+        {onClose && <button type="button" className="icon-button" aria-label={t.close} title={t.close} onClick={onClose}><X size={18} /></button>}
+      </div>
     </header>
     <div className={`detail-cover ${platform.builtInId ?? 'custom-platform'}`}>
       <PlatformMark platform={platform} />
       <div className="detail-title">
         <h3>{platform.name}</h3>
-        <p>{[account.alias || category, account.sample && t.sample].filter(Boolean).join(' · ')}</p>
+        <p>{[privacy && account.alias ? '••••••' : account.alias || category, account.sample && t.sample].filter(Boolean).join(' · ')}</p>
         {account.alias && category && <span className="cover-category">{category}</span>}
       </div>
-      <button type="button" className={`icon-button ${account.favorite ? 'is-favorite' : ''}`}
+      {onFavorite && <button type="button" className={`icon-button ${account.favorite ? 'is-favorite' : ''}`}
         aria-label={account.favorite ? t.removeFavorite : t.addFavorite} aria-pressed={account.favorite}
-        title={account.favorite ? t.removeFavorite : t.addFavorite} onClick={() => onFavorite(account.id)}><Star size={18} /></button>
-      <button type="button" className="icon-button" aria-label={t.editAccount} title={t.editAccount}
-        onClick={() => onEdit(account)}><Pencil size={16} /></button>
+        title={account.favorite ? t.removeFavorite : t.addFavorite} onClick={() => onFavorite(account.id)}><Star size={18} /></button>}
+      {onEdit && <button type="button" className="icon-button" aria-label={t.editAccount} title={t.editAccount}
+        onClick={() => onEdit(account)}><Pencil size={16} /></button>}
+      {onRemove && <button type="button" className="icon-button" aria-label={t.deleteAccount} title={t.deleteAccount}
+        onClick={() => onRemove(account)}><Trash2 size={16} /></button>}
     </div>
-    <DetailContent key={account.id} account={account} platform={platform} t={t} />
+    <div className="detail-meta">
+      <small>{t.lastUpdated} · {account.updatedAt ? new Date(account.updatedAt).toLocaleString(t.localeTag) : '—'}</small>
+      {onDuplicate && <button type="button" className="secondary" onClick={() => onDuplicate(account)}>
+        <CopyPlus size={15} />{t.duplicateAccount}
+      </button>}
+    </div>
+    <DetailContent key={`${account.id}-${privacy}`} account={account} platform={platform} t={t} onCopy={onCopy} privacy={privacy} compact={compact} />
   </aside>;
 }

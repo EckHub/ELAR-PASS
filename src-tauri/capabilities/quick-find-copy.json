@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "quick-find-copy",
+  "description": "Copy credentials from the local quick find window.",
+  "windows": ["quick-find"],
+  "permissions": ["allow-vault-copy"]
+}

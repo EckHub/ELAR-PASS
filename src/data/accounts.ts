@@ -13,10 +13,13 @@ export type Account = {
   profile: string;
   fields: Record<string, string>;
   sample?: boolean;
+  url?: string;
+  updatedAt?: number;
 };
 
 export type AccountDraft = Omit<Account, 'id' | 'favorite' | 'sample'>;
-export const presetLabels = ['personal', 'work', 'school'] as const;
+export const presetLabels = ['personal', 'work', 'school', 'primary', 'secondary', 'backup', 'shared', 'family',
+  'gaming', 'social', 'developer', 'trial', 'other'] as const;
 
 function sampleAccount(id: string, platformId: PlatformId, alias = '', favorite = false): Account {
   const prefix = id.replaceAll('-', '_');
@@ -41,5 +44,5 @@ export const demoAccounts: Account[] = [
 ];
 
 export function createAccount(draft: AccountDraft, existing?: Account): Account {
-  return { ...existing, ...draft, id: existing?.id ?? crypto.randomUUID(), favorite: existing?.favorite ?? false };
+  return { ...existing, ...draft, id: existing?.id ?? crypto.randomUUID(), favorite: existing?.favorite ?? false, updatedAt: Date.now() };
 }

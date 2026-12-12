@@ -1,6 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "ELAR PASS",
+  "mainBinaryName": "ELAR PASS",
   "version": "0.1.0",
   "identifier": "com.eckhub.elarpass",
   "build": {
@@ -14,10 +15,31 @@
       { "label": "main", "title": "ELAR PASS", "width": 1440, "height": 900, "minWidth": 800, "minHeight": 640 }
     ],
     "security": {
-      "capabilities": ["platform-links"],
-      "csp": "default-src 'self'; img-src 'self'; style-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
-      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1420; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+      "capabilities": ["platform-links", "quick-windows", "quick-find-copy"],
+      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; script-src-attr 'none'; base-uri 'none'; form-action 'none'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1420; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
     }
   },
-  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+  "bundle": {
+    "active": false,
+    "targets": ["nsis"],
+    "publisher": "ECKHUB",
+    "homepage": "https://github.com/EckHub/ELAR-PASS",
+    "icon": ["icons/icon.ico"],
+    "resources": {
+      "../LICENSE": "LICENSE.txt",
+      "../src/assets/platforms/NOTICE.md": "NOTICE.md"
+    },
+    "windows": {
+      "nsis": {
+        "installerTarget": "amd64-unicode",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installMode": "currentUser",
+        "languages": ["English", "Turkish"],
+        "displayLanguageSelector": true,
+        "installerHooks": "installer/hooks.nsh"
+      }
+    }
+  }
 }

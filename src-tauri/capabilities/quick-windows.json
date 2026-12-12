@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "quick-windows",
+  "description": "Listen for vault lifecycle events in local quick access windows.",
+  "windows": ["quick-add", "quick-find"],
+  "permissions": ["allow-vault-request", "allow-desktop-action", "core:event:allow-listen", "core:event:allow-unlisten"]
+}

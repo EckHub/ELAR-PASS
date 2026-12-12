@@ -11,11 +11,15 @@ const accountRows = () => screen.getAllByRole('article');
 const search = () => screen.getByRole('searchbox', { name: /hesap veya platform ara/i });
 const details = () => within(screen.getByRole('complementary', { name: 'Hesap Detayları' }));
 const accountForm = (name = 'Yeni Hesap') => within(screen.getByRole('form', { name }));
+const selectSteam = () => fireEvent.click(screen.getByRole('button', { name: /^Steam \d+ kayıtlı hesap/ }));
+const suggestions = () => screen.getByRole('region', { name: 'Önerilen Platformlar' });
 
 describe('ELAR PASS', () => {
   it('shows nine sample accounts for the seven platforms and changes the detail panel', () => {
     render(<App />);
     expect(accountRows()).toHaveLength(7);
+    expect(suggestions()).toBeTruthy();
+    selectSteam();
     expect(details().getByText('steam@elar-pass.example')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Spotify 1 kayıtlı hesap/i }));
     expect(details().getByText('spotify@elar-pass.example')).toBeTruthy();
@@ -29,22 +33,24 @@ describe('ELAR PASS', () => {
     expect(accountRows()).toHaveLength(2);
     fireEvent.change(search(), { target: { value: 'CLOUDFLARE' } });
     expect(accountRows()).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: /^Cloudflare 1/ }));
     expect(details().getByText('cloudflare@elar-pass.example')).toBeTruthy();
     fireEvent.change(search(), { target: { value: 'Spotify' } });
     expect(screen.queryAllByRole('article')).toHaveLength(0);
-    expect(details().getByText('Detaylarını görmek için bir hesap seçin.')).toBeTruthy();
+    expect(suggestions()).toBeTruthy();
   });
 
   it('toggles favorites while the favorites filter is selected', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Favoriler' }));
     expect(accountRows()).toHaveLength(3);
+    selectSteam();
     fireEvent.click(details().getByRole('button', { name: 'Favorilerden çıkar' }));
     expect(accountRows()).toHaveLength(2);
-    expect(details().getByText('discord@elar-pass.example')).toBeTruthy();
+    expect(suggestions()).toBeTruthy();
   });
 
-  it('adds a sample from the platform catalog and selects it in the vault', () => {
+  it('adds an account from the platform catalog and returns to suggestions', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Platform Kataloğu' }));
     fireEvent.click(screen.getByRole('button', { name: /Spotify Müzik/ }));
@@ -57,6 +63,9 @@ describe('ELAR PASS', () => {
     fireEvent.click(form.getByRole('button', { name: 'Kaydet' }));
     expect(screen.queryByRole('form', { name: 'Yeni Hesap' })).toBeNull();
     expect(accountRows()).toHaveLength(7);
+    expect(suggestions()).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Spotify 2 kayıtlı hesap/ }));
+    fireEvent.click(details().getByRole('button', { name: 'Sonraki hesap' }));
     expect(details().getByText('2 / 2')).toBeTruthy();
     expect(details().getAllByText('Test etiketi')).toHaveLength(2);
   });
@@ -67,36 +76,42 @@ describe('ELAR PASS', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
     expect(screen.queryByRole('form', { name: 'Yeni Hesap' })).toBeNull();
     expect(accountRows()).toHaveLength(7);
-    expect(details().getByText('1 / 2')).toBeTruthy();
+    expect(suggestions()).toBeTruthy();
   });
 
-  it('uses both dictionaries and provides an English fallback for the other locale slots', () => {
+  it('switches the interface among the available locales', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ayarlar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Genel Ayarlar' }));
     fireEvent.change(screen.getByLabelText('Arayüz dili'), { target: { value: 'en' } });
     expect(document.documentElement.lang).toBe('en');
     fireEvent.click(screen.getByRole('button', { name: 'Vault' }));
     expect(screen.getByRole('heading', { name: 'Password Vault' })).toBeTruthy();
     expect(supportedLocales).toHaveLength(11);
-    expect(messages('zh-TW')).toBe(messages('en'));
+    fireEvent.click(screen.getByRole('button', { name: 'General Settings' }));
+    fireEvent.change(screen.getByLabelText('Interface language'), { target: { value: 'zh-TW' } });
+    expect(document.documentElement.lang).toBe('zh-TW');
+    fireEvent.click(screen.getByRole('button', { name: messages('zh-TW').vault }));
+    expect(screen.getByRole('heading', { name: '密碼保險庫' })).toBeTruthy();
   });
 
   it('opens every supporting page and generates a password at the chosen length', () => {
     render(<App />);
-    for (const page of ['Güvenlik Merkezi', 'İçe / Dışa Aktar', 'Yedekleme', 'Bizi Keşfedin']) {
+    for (const page of ['Güvenlik', 'Dosyalar', 'Yedekleme', 'Hakkında']) {
       fireEvent.click(screen.getByRole('button', { name: page }));
       expect(screen.getByRole('heading', { name: page })).toBeTruthy();
     }
     expect(screen.queryByRole('button', { name: 'Parola Oluşturucu' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Kasa' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yeni Hesap' }));
+    fireEvent.click(screen.getByText('Parola seçenekleri'));
     fireEvent.change(screen.getByRole('slider'), { target: { value: '32' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Oluştur' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Güçlü parola oluştur' }));
     expect((accountForm().getByLabelText('Parola', { exact: true }) as HTMLInputElement).value).toMatch(/^[A-HJ-NP-Za-km-z2-9!@#$%&*+\-=]{32}$/);
   });
 
   it('pages within Steam and Riot accounts and stops at either boundary', () => {
     render(<App />);
+    selectSteam();
     const pager = () => within(details().getByRole('group', { name: 'Platform hesapları' }));
     expect(pager().getByText('1 / 2')).toBeTruthy();
     expect((pager().getByRole('button', { name: 'Önceki hesap' }) as HTMLButtonElement).disabled).toBe(true);
@@ -117,8 +132,12 @@ describe('ELAR PASS', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Yeni Hesap' }));
     const form = accountForm();
+    fireEvent.change(form.getByLabelText('Platform'), { target: { value: 'steam' } });
     fireEvent.change(form.getByLabelText('Hesap etiketi'), { target: { value: 'Üçüncü Steam hesabı' } });
     fireEvent.click(form.getByRole('button', { name: 'Kaydet' }));
+    selectSteam();
+    fireEvent.click(details().getByRole('button', { name: 'Sonraki hesap' }));
+    fireEvent.click(details().getByRole('button', { name: 'Sonraki hesap' }));
     expect(details().getByText('3 / 3')).toBeTruthy();
     fireEvent.click(details().getByRole('button', { name: 'Önceki hesap' }));
     expect(details().getByText('2 / 3')).toBeTruthy();
@@ -129,10 +148,13 @@ describe('ELAR PASS', () => {
     render(<App />);
     fireEvent.change(search(), { target: { value: 'demo_steam_deck' } });
     expect(accountRows()).toHaveLength(1);
+    selectSteam();
     fireEvent.click(details().getByRole('button', { name: 'Önceki hesap' }));
     expect(accountRows()).toHaveLength(1);
     expect(details().getByText('steam@elar-pass.example')).toBeTruthy();
     fireEvent.change(search(), { target: { value: 'Cloudflare' } });
+    expect(suggestions()).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Cloudflare 1/ }));
     expect(details().getByText('cloudflare@elar-pass.example')).toBeTruthy();
   });
 
@@ -142,6 +164,7 @@ describe('ELAR PASS', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     try {
       render(<App />);
+      selectSteam();
       fireEvent.click(details().getByRole('button', { name: 'Kopyala · Kullanıcı adı' }));
       await waitFor(() => expect(details().getByRole('status').textContent).toBe('Kullanıcı adı · Kopyalandı'));
       expect(writeText).toHaveBeenCalledWith('demo_steam');
@@ -164,12 +187,12 @@ describe('ELAR PASS', () => {
   it('keeps one card per platform and shows total counts even if only one account matches', () => {
     render(<App />);
     expect(accountRows()).toHaveLength(7);
-    expect(screen.getByRole('button', { name: /Steam 2 kayıtlı hesap/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /Steam 2 kayıtlı hesap/ }).getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByRole('button', { name: /Riot Games 2 kayıtlı hesap/ })).toBeTruthy();
     expect(screen.queryByRole('group', { name: 'Hesap görünümü' })).toBeNull();
     fireEvent.change(search(), { target: { value: 'demo_steam_deck' } });
     expect(accountRows()).toHaveLength(1);
-    expect(screen.getByRole('button', { name: /Steam 2 kayıtlı hesap/ })).toBeTruthy();
+    selectSteam();
     fireEvent.click(details().getByRole('button', { name: 'Önceki hesap' }));
     expect(details().getByText('steam@elar-pass.example')).toBeTruthy();
     expect(accountRows()).toHaveLength(1);
@@ -209,10 +232,11 @@ describe('ELAR PASS', () => {
     const entries = [...demoAccounts, createAccount(demoAccounts[1]), createAccount(demoAccounts[1])];
     expect(new Set(entries.map(account => account.id)).size).toBe(entries.length);
     render(<App />);
+    selectSteam();
     expect(details().getByText('Steam giriş adı')).toBeTruthy();
     fireEvent.keyDown(details().getByRole('tab', { name: 'Oturum Bilgileri' }), { key: 'End' });
     expect(details().getByRole('tabpanel', { name: 'Ek Alanlar' }).textContent).toContain('Steam topluluk adı');
-    fireEvent.click(screen.getByRole('button', { name: 'Ayarlar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Genel Ayarlar' }));
     fireEvent.change(screen.getByLabelText('Arayüz dili'), { target: { value: 'en' } });
     fireEvent.click(screen.getByRole('button', { name: 'Vault' }));
     const panel = within(screen.getByRole('complementary', { name: 'Account Details' }));
@@ -225,7 +249,8 @@ describe('ELAR PASS', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Platform Kataloğu' }));
     fireEvent.change(screen.getByLabelText('Katalog kategorisi'), { target: { value: 'social' } });
-    expect(accountRows()).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /^Discord / })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Steam / })).toBeNull();
     fireEvent.change(screen.getByRole('searchbox', { name: /Katalogda platform ara/ }), { target: { value: 'Spotify' } });
     expect(screen.queryByRole('article')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Kategori oluştur' }));
@@ -241,7 +266,7 @@ describe('ELAR PASS', () => {
     fireEvent.click(screen.getByRole('button', { name: /Test Platformu Test kategorisi/ }));
     const form = accountForm();
     expect((form.getByLabelText('Platform') as HTMLSelectElement).selectedOptions[0].textContent).toBe('Test Platformu');
-    fireEvent.click(form.getByRole('button', { name: 'Kişisel' }));
+    fireEvent.change(form.getByLabelText('Hazır hesap etiketi'), { target: { value: 'personal' } });
     expect((form.getByLabelText('Hesap etiketi') as HTMLInputElement).value).toBe('Kişisel');
     const input = (label: string, value: string, scope = form) => fireEvent.change(scope.getByLabelText(label), { target: { value } });
     input('Hesap etiketi', 'Özel test etiketi');
@@ -251,7 +276,7 @@ describe('ELAR PASS', () => {
     input('Bölge', 'EU');
     input('Sunucu etiketi', 'DEMO');
     fireEvent.click(form.getByRole('button', { name: 'Kaydet' }));
-    expect(screen.getByRole('button', { name: /Test Platformu 1 kayıtlı hesap/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Test Platformu 1 kayıtlı hesap/ }));
     fireEvent.click(details().getByRole('tab', { name: 'Ek Alanlar' }));
     expect(details().getByText('EU')).toBeTruthy();
     fireEvent.click(details().getByRole('button', { name: 'Kurtarma kodlarını göster' }));
@@ -261,6 +286,7 @@ describe('ELAR PASS', () => {
     expect((edit.getByLabelText('Notlar') as HTMLTextAreaElement).value).toContain('İkinci satır');
     input('Bölge', 'NA', edit);
     fireEvent.click(edit.getByRole('button', { name: 'Vazgeç' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Değişiklikleri at' }));
     fireEvent.click(details().getByRole('button', { name: 'Hesabı düzenle' }));
     edit = accountForm('Hesabı düzenle');
     expect((edit.getByLabelText('Bölge') as HTMLInputElement).value).toBe('EU');
@@ -270,5 +296,43 @@ describe('ELAR PASS', () => {
     fireEvent.click(details().getByRole('tab', { name: 'Ek Alanlar' }));
     expect(details().getByText('NA')).toBeTruthy();
     expect(details().getByText('DEMO', { exact: true })).toBeTruthy();
+  });
+
+  it('moves an account to trash, restores it, and permanently removes it after confirmation', () => {
+    render(<App />);
+    selectSteam();
+    fireEvent.click(details().getByRole('button', { name: 'Hesabı sil' }));
+    let confirmation = within(screen.getByRole('alertdialog'));
+    fireEvent.click(confirmation.getByRole('button', { name: 'Vazgeç' }));
+    expect(details().getByText('1 / 2')).toBeTruthy();
+    fireEvent.click(details().getByRole('button', { name: 'Hesabı sil' }));
+    confirmation = within(screen.getByRole('alertdialog'));
+    fireEvent.click(confirmation.getByRole('button', { name: 'Çöp kutusuna taşı' }));
+    expect(details().getByText('1 / 1')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Çöp Kutusu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hesabı geri yükle' }));
+    expect(screen.getByText('Çöp kutusu boş.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Kasa' }));
+    expect(details().getByText('1 / 2')).toBeTruthy();
+    fireEvent.click(details().getByRole('button', { name: 'Hesabı sil' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Çöp kutusuna taşı' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Çöp Kutusu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kalıcı olarak sil' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Kalıcı olarak sil' }));
+    expect(screen.getByText('Çöp kutusu boş.')).toBeTruthy();
+  });
+
+  it('keeps optional sections closed and uses selected generator characters only', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Yeni Hesap' }));
+    const form = screen.getByRole('form', { name: 'Yeni Hesap' });
+    expect([...form.querySelectorAll('details')].every(section => !section.open)).toBe(true);
+    expect(within(form).getByLabelText('Hazır hesap etiketi').querySelectorAll('option')).toHaveLength(14);
+    fireEvent.click(within(form).getByText('Parola seçenekleri'));
+    for (const label of ['Büyük harfler', 'Küçük harfler', 'Simgeler']) {
+      fireEvent.click(within(form).getByRole('checkbox', { name: label }));
+    }
+    fireEvent.click(within(form).getByRole('button', { name: 'Güçlü parola oluştur' }));
+    expect((within(form).getByLabelText('Parola', { exact: true }) as HTMLInputElement).value).toMatch(/^[2-9]{20}$/);
   });
 });
